@@ -1,5 +1,5 @@
 // FasalSetu AI Service Worker — 100% Offline Field Mandi Operations
-const CACHE_NAME = 'fasalsetu-field-v3';
+const CACHE_NAME = 'fasalsetu-field-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -188,9 +188,60 @@ function switchScreen(screenId, tabElem) {
 
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   if (tabElem) tabElem.classList.add('active');
+
+  // Keep desktop presenter step buttons in sync
+  document.querySelectorAll('.pp-step').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-screen') === screenId);
+  });
+
+  // Scroll phone screen body back to top on tab switch
+  const scrollBody = document.getElementById('phone-scroll-body');
+  if (scrollBody) scrollBody.scrollTop = 0;
+
   if (screenId === 'screen-pooling') renderPooling();
   if (screenId === 'screen-impact') renderImpact();
   playTone(480, 'sine', 0.05);
+}
+
+// Desktop presenter controls
+function presenterGo(screenId, tabIndex) {
+  const tabs = document.querySelectorAll('.nav-tab');
+  switchScreen(screenId, tabs[tabIndex] || null);
+}
+
+function togglePhoneFrame() {
+  const active = document.body.classList.toggle('has-phone-frame');
+  const lbl = document.getElementById('frame-toggle-label');
+  const btn = document.getElementById('frame-toggle-btn');
+  if (lbl) lbl.innerText = active ? 'Full Width' : 'Phone Frame';
+  if (btn) btn.classList.toggle('floating-always', !active);
+}
+
+function resetDemoState() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  activeBatches = DEFAULT_BATCHES.map(b => ({ ...b }));
+  pooledBatchIds = new Set(['TOM-104', 'TOM-107', 'TOM-112']);
+  lastScanResult = null;
+  const preview = document.getElementById('captured-image-preview');
+  const placeholder = document.getElementById('camera-placeholder');
+  const verdictCard = document.getElementById('verdict-card');
+  if (preview) { preview.src = ''; preview.style.display = 'none'; }
+  if (placeholder) placeholder.style.display = 'block';
+  if (verdictCard) { verdictCard.style.display = 'none'; verdictCard.classList.remove('lockout'); }
+  const errBox = document.getElementById('mobile-reg-error');
+  if (errBox) errBox.style.display = 'none';
+  updateRegisterButton();
+  renderQueue('all');
+  renderPooling();
+  renderImpact();
+  presenterGo('screen-scan', 0);
+}
+
+function updatePhoneClock() {
+  const el = document.getElementById('phone-clock');
+  if (!el) return;
+  const now = new Date();
+  el.innerText = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 // --- 4. DATA STATE: BATCHES & POOLING ---
@@ -913,10 +964,12 @@ window.addEventListener('DOMContentLoaded', () => {
   renderPooling();
   renderImpact();
   updateRegisterButton();
+  updatePhoneClock();
+  setInterval(updatePhoneClock, 15000);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js')
-      .then(() => console.log('[SW] Service Worker Registered (v3)'))
+      .then(() => console.log('[SW] Service Worker Registered (v4)'))
       .catch(err => console.log('[SW] Failed to register', err));
   }
 });

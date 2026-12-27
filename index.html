@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FasalSetu" />
@@ -13,22 +14,116 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <script src="ort.min.js"></script>
 </head>
-<body>
+<body class="has-phone-frame">
 
-  <!-- MOBILE APP HEADER -->
-  <header class="mobile-header">
-    <div class="brand-wrapper">
-      <div class="brand-logo-badge">🌾</div>
-      <div class="brand-text">
-        <h1>FasalSetu <span>AI</span></h1>
-        <p id="lbl-tagline">Mandi Decision System · DTU</p>
+  <!-- DESKTOP PRESENTATION STAGE (acts as invisible pass-through on real phones) -->
+  <div class="desktop-stage" id="desktop-stage">
+
+    <!-- Floating Frame Toggle (Desktop only) -->
+    <button class="frame-toggle-btn" id="frame-toggle-btn" onclick="togglePhoneFrame()" title="Switch between Phone Frame and Full Screen">
+      <span>🖥️</span> <span id="frame-toggle-label">Full Width</span>
+    </button>
+
+    <!-- Presenter Companion Panel (Laptop / Wide Desktop only) -->
+    <aside class="presenter-panel">
+      <div class="pp-badge">🏆 SEVA FIRST 2026 · NAT-004-OP</div>
+      <h2 class="pp-title">FasalSetu <span>AI</span><br/>Mobile Live Demo</h2>
+      <p class="pp-sub">Interactive field-operator PWA running a real self-contained MobileNetV3 ONNX model right inside the browser — zero internet needed.</p>
+
+      <div class="pp-section-label">Demo Walkthrough</div>
+      <div class="pp-steps">
+        <button class="pp-step active" data-screen="screen-scan" onclick="presenterGo('screen-scan', 0)">
+          <span class="pp-num">01</span>
+          <div>
+            <strong>Edge AI Scanner</strong>
+            <small>Upload tomato or blank image to test safety lockout</small>
+          </div>
+        </button>
+        <button class="pp-step" data-screen="screen-urgency" onclick="presenterGo('screen-urgency', 1)">
+          <span class="pp-num">02</span>
+          <div>
+            <strong>Perishability Queue</strong>
+            <small>TOM-104 (40 kg) · Locked lots flagged P0</small>
+          </div>
+        </button>
+        <button class="pp-step" data-screen="screen-pooling" onclick="presenterGo('screen-pooling', 2)">
+          <span class="pp-num">03</span>
+          <div>
+            <strong>Smart Truck Pooling</strong>
+            <small>Slide 9 scenario: +₹200/lot on 3-lot demo</small>
+          </div>
+        </button>
+        <button class="pp-step" data-screen="screen-impact" onclick="presenterGo('screen-impact', 3)">
+          <span class="pp-num">04</span>
+          <div>
+            <strong>Modeled Impact</strong>
+            <small>Synthetic demo outputs · field test Phase 4</small>
+          </div>
+        </button>
       </div>
-    </div>
-    <div class="header-controls">
-      <div class="status-dot" id="net-status" title="Online"></div>
-      <button class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()">हिंदी</button>
-    </div>
-  </header>
+
+      <div class="pp-controls">
+        <button class="pp-btn" onclick="toggleLanguage()">🌐 Switch EN / हिंदी</button>
+        <button class="pp-btn subtle" onclick="resetDemoState()">↺ Reset Demo Data</button>
+      </div>
+
+      <div class="pp-note">
+        <strong>Tip for judges:</strong> Upload any solid-color image (e.g. blue square) to show the Safety Shield blocking non-produce input — no fabricated confidence scores.
+      </div>
+      <div class="pp-footer">Team AgriSetu · Delhi Technological University</div>
+    </aside>
+
+    <!-- REALISTIC SMARTPHONE MOCKUP (Desktop only bezel; native full-screen on phones) -->
+    <div class="phone-device" id="phone-device">
+      <div class="phone-btn phone-btn-mute" aria-hidden="true"></div>
+      <div class="phone-btn phone-btn-vol-up" aria-hidden="true"></div>
+      <div class="phone-btn phone-btn-vol-down" aria-hidden="true"></div>
+      <div class="phone-btn phone-btn-power" aria-hidden="true"></div>
+
+      <div class="phone-bezel">
+        <!-- Phone Status Bar & Dynamic Island (Desktop only) -->
+        <div class="phone-status-bar" aria-hidden="true">
+          <span class="psb-time" id="phone-clock">9:41</span>
+          <div class="phone-island">
+            <div class="phone-camera-lens"></div>
+          </div>
+          <div class="psb-icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="3" height="4" rx="0.8"/>
+              <rect x="4.3" y="4.8" width="3" height="6.2" rx="0.8"/>
+              <rect x="8.6" y="2.4" width="3" height="8.6" rx="0.8"/>
+              <rect x="12.9" y="0" width="3" height="11" rx="0.8"/>
+            </svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M1 3.8C4.6 0.6 10.4 0.6 14 3.8"/>
+              <path d="M3.5 6.4C5.8 4.4 9.2 4.4 11.5 6.4"/>
+              <circle cx="7.5" cy="9.2" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+              <rect x="0.75" y="0.75" width="19.5" height="9.5" rx="2.5" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2"/>
+              <rect x="2.5" y="2.5" width="16" height="6" rx="1.2" fill="#34d399"/>
+              <path d="M22 3.8V7.2C22.8 6.8 23.2 6.2 23.2 5.5C23.2 4.8 22.8 4.2 22 3.8Z" fill="currentColor" fill-opacity="0.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="phone-screen" id="phone-screen">
+          <!-- MOBILE APP HEADER -->
+          <header class="mobile-header">
+            <div class="brand-wrapper">
+              <div class="brand-logo-badge">🌾</div>
+              <div class="brand-text">
+                <h1>FasalSetu <span>AI</span></h1>
+                <p id="lbl-tagline">Mandi Decision System · DTU</p>
+              </div>
+            </div>
+            <div class="header-controls">
+              <div class="status-dot" id="net-status" title="Online"></div>
+              <button class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()">हिंदी</button>
+            </div>
+          </header>
+
+          <div class="phone-scroll-body" id="phone-scroll-body">
 
   <!-- SCREEN 1: AI CAMERA SCANNER & QUALITY CHECK -->
   <main id="screen-scan" class="screen active">
@@ -186,9 +281,9 @@
 
       <!-- Truck Gauge -->
       <div class="truck-capacity-card">
-        <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
-          <span id="lbl-truck-dest">Destination: Azadpur Mandi / Puree Plant</span>
-          <span id="truck-payload-text">320 / 500 kg</span>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 12px; font-weight: 700;">
+          <span id="lbl-truck-dest" style="flex: 1; min-width: 0;">Destination: Azadpur Mandi / Puree Plant</span>
+          <span id="truck-payload-text" style="white-space: nowrap; flex-shrink: 0;">320 / 500 kg</span>
         </div>
         <div class="truck-graphic">
           <div class="truck-fill" id="truck-fill-bar" style="width: 64%;">64% Full</div>
@@ -274,25 +369,35 @@
     </div>
   </main>
 
-  <!-- BOTTOM MOBILE NAVIGATION BAR -->
-  <nav class="mobile-nav">
-    <div class="nav-tab active" onclick="switchScreen('screen-scan', this)">
-      <span class="tab-icon">📸</span>
-      <span id="tab-scan">AI Scan</span>
-    </div>
-    <div class="nav-tab" onclick="switchScreen('screen-urgency', this)">
-      <span class="tab-icon">⚡</span>
-      <span id="tab-urgency">Urgency</span>
-    </div>
-    <div class="nav-tab" onclick="switchScreen('screen-pooling', this)">
-      <span class="tab-icon">🚛</span>
-      <span id="tab-pooling">Pooling</span>
-    </div>
-    <div class="nav-tab" onclick="switchScreen('screen-impact', this)">
-      <span class="tab-icon">📊</span>
-      <span id="tab-impact">Impact</span>
-    </div>
-  </nav>
+          </div> <!-- /.phone-scroll-body -->
+
+          <!-- BOTTOM MOBILE NAVIGATION BAR -->
+          <nav class="mobile-nav">
+            <div class="nav-tab active" onclick="switchScreen('screen-scan', this)">
+              <span class="tab-icon">📸</span>
+              <span id="tab-scan">AI Scan</span>
+            </div>
+            <div class="nav-tab" onclick="switchScreen('screen-urgency', this)">
+              <span class="tab-icon">⚡</span>
+              <span id="tab-urgency">Urgency</span>
+            </div>
+            <div class="nav-tab" onclick="switchScreen('screen-pooling', this)">
+              <span class="tab-icon">🚛</span>
+              <span id="tab-pooling">Pooling</span>
+            </div>
+            <div class="nav-tab" onclick="switchScreen('screen-impact', this)">
+              <span class="tab-icon">📊</span>
+              <span id="tab-impact">Impact</span>
+            </div>
+          </nav>
+        </div> <!-- /.phone-screen -->
+
+        <div class="phone-home-indicator" aria-hidden="true">
+          <div class="home-bar"></div>
+        </div>
+      </div> <!-- /.phone-bezel -->
+    </div> <!-- /.phone-device -->
+  </div> <!-- /.desktop-stage -->
 
   <script src="app.js"></script>
 </body>
